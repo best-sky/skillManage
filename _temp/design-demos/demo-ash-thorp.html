@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skill Hub V2 — Ash Thorp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg0: #0d0d0d;
+      --bg1: #1a1a2e;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+      --text: #f5f0e8;
+      --muted: #9ca3af;
+      --card: rgba(255, 255, 255, 0.03);
+      --card-bd: rgba(255, 255, 255, 0.06);
+      --glow: 0 0 40px rgba(245, 158, 11, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(ellipse 120% 80% at 50% -20%, var(--bg1) 0%, var(--bg0) 45%);
+      min-height: 100vh;
+      opacity: 0;
+      animation: pageIn 0.8s ease forwards;
+    }
+    @keyframes pageIn { to { opacity: 1; } }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    /* Nav */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 2rem;
+      background: rgba(13, 13, 13, 0.72);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border-bottom: 1px solid var(--card-bd);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-s {
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 1.1rem;
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.35), var(--glow);
+    }
+    .nav-title { font-size: 0.95rem; letter-spacing: -0.02em; }
+    .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .search-wrap { position: relative; }
+    .search {
+      width: 220px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--card-bd);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .search:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 0 28px rgba(245, 158, 11, 0.12);
+    }
+    .btn-scan {
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #0d0d0d;
+      background: var(--amber);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+    }
+    .nav-line-wrap {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .nav-line {
+      position: absolute;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(245, 158, 11, 0.85), rgba(6, 182, 212, 0.4), transparent);
+      animation: navSweep 4s linear infinite;
+    }
+    @keyframes navSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(400%); }
+    }
+    /* Hero */
+    .hero {
+      margin-top: 57px;
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 1.5rem;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--card-bd);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.03;
+      background-image:
+        repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 24px),
+        repeating-linear-gradient(0deg, var(--muted) 0 1px, transparent 1px 24px);
+      pointer-events: none;
+    }
+    .hero h1 {
+      position: relative;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.15;
+      animation: heroPulse 4s ease-in-out infinite;
+    }
+    @keyframes heroPulse {
+      0%, 100% { text-shadow: 0 0 20px rgba(245, 158, 11, 0.2), 0 0 1px rgba(245, 158, 11, 0.4); }
+      50% { text-shadow: 0 0 40px rgba(245, 158, 11, 0.45), 0 0 80px rgba(6, 182, 212, 0.15); }
+    }
+    .hero p {
+      position: relative;
+      margin-top: 0.65rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 520px;
+    }
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.75rem;
+      padding: 1.75rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1100px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--card-bd);
+      border-radius: 10px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      box-shadow: var(--glow);
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .stat-card.is-in { opacity: 1; transform: translateY(0); transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, box-shadow 0.3s; }
+    .stat-card:hover { border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 0 32px rgba(245, 158, 11, 0.12), var(--glow); }
+    .stat-num { font-family: "JetBrains Mono", monospace; font-size: clamp(36px, 5vw, 60px); font-weight: 700; color: var(--amber); line-height: 1; }
+    .stat-label { margin-top: 0.6rem; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+    /* Main */
+    .main-wrap {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem 3rem;
+    }
+    @media (max-width: 900px) { .main-wrap { grid-template-columns: 1fr; } }
+    .side-nav { position: sticky; top: 72px; align-self: start; }
+    .side-nav ul { list-style: none; }
+    .side-nav li { margin-bottom: 0.35rem; }
+    .side-nav a {
+      display: block;
+      padding: 0.45rem 0 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s, text-shadow 0.2s;
+    }
+    .side-nav a:hover { color: var(--text); }
+    .side-nav a.active {
+      color: var(--amber);
+      border-left-color: var(--amber);
+      box-shadow: inset 6px 0 12px -6px rgba(245, 158, 11, 0.5);
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 1000px) { .skills-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .skills-grid { grid-template-columns: 1fr; } }
+    .skill-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--card-bd);
+      border-radius: 10px;
+      padding: 1.15rem 1.15rem 1.35rem;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    .skill-card.is-visible {
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, box-shadow 0.3s;
+    }
+    .skill-card:hover {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 36px rgba(245, 158, 11, 0.1), var(--glow);
+    }
+    .skill-card h3 {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.65rem;
+      word-break: break-all;
+    }
+    .skill-card .meta { font-size: 0.78rem; color: var(--muted); line-height: 1.5; margin-bottom: 0.85rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tag {
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .tag-global { background: rgba(6, 182, 212, 0.15); color: var(--cyan); border: 1px solid rgba(6, 182, 212, 0.25); }
+    .tag-project { background: rgba(245, 158, 11, 0.12); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .card-scan-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .skill-card:hover .card-scan-bar { opacity: 1; }
+    .card-scan-bar::after {
+      content: "";
+      position: absolute;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, var(--amber), rgba(6, 182, 212, 0.6), transparent);
+      animation: cardSweep 2s linear infinite;
+    }
+    @keyframes cardSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(320%); }
+    }
+    footer {
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+    }
+    footer::before {
+      content: "";
+      display: block;
+      width: min(420px, 80%);
+      height: 1px;
+      margin: 0 auto 1.25rem;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-brand">
+      <span class="logo-s mono">S</span>
+      <span class="nav-title mono">Skill Hub</span>
+    </div>
+    <div class="nav-actions">
+      <div class="search-wrap">
+        <input class="search mono" type="search" placeholder="Search skills..." aria-label="Search" />
+      </div>
+      <button type="button" class="btn-scan mono">Scan</button>
+    </div>
+    <div class="nav-line-wrap"><div class="nav-line"></div></div>
+  </header>
+
+  <section class="hero">
+    <h1 class="mono">Claude Skill 管理系统</h1>
+    <p>Future is not cold — it is a poem of solitude, lit in amber and teal.</p>
+  </section>
+
+  <section class="stats" id="stats" aria-label="Statistics">
+    <article class="stat-card" data-target="847"><div class="stat-num mono stat-val">0</div><div class="stat-label">Registered Skills</div></article>
+    <article class="stat-card" data-target="24"><div class="stat-num mono stat-val">0</div><div class="stat-label">Active Workflows</div></article>
+    <article class="stat-card" data-target="12"><div class="stat-num mono stat-val">0</div><div class="stat-label">Team Members</div></article>
+    <article class="stat-card" data-target="3"><div class="stat-num mono stat-val">0</div><div class="stat-label">Sync Nodes</div></article>
+    <article class="stat-card" data-target="98"><div class="stat-num mono stat-val">0</div><div class="stat-label">Coverage %</div></article>
+    <article class="stat-card" data-target="172"><div class="stat-num mono stat-val">0</div><div class="stat-label">Daily Invokes</div></article>
+  </section>
+
+  <div class="main-wrap">
+    <nav class="side-nav mono" aria-label="Categories">
+      <ul>
+        <li><a href="#panel-all" class="active">全部</a></li>
+        <li><a href="#panel-design">设计</a></li>
+        <li><a href="#panel-dev">代码开发</a></li>
+        <li><a href="#panel-content">内容创作</a></li>
+        <li><a href="#panel-social">social</a></li>
+      </ul>
+    </nav>
+    <div class="skills-grid" id="skills">
+      <article class="skill-card" data-cat="design">
+        <h3>/brainstorming</h3>
+        <p class="meta">在任何创造性工作之前必须使用此技能</p>
+        <div class="tags"><span class="tag tag-global">全局</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">Claude Code</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">设计</span></div>
+        <div class="card-scan-bar" aria-hidden="true"></div>
+      </article>
+      <article class="skill-card" data-cat="social">
+        <h3>/autocli</h3>
+        <p class="meta">Use autocli CLI to interact with social websites</p>
+        <div class="tags"><span class="tag tag-global">全局</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">Claude Code</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">social</span></div>
+        <div class="card-scan-bar" aria-hidden="true"></div>
+      </article>
+      <article class="skill-card" data-cat="design">
+        <h3>/canvas-design</h3>
+        <p class="meta">Create beautiful visual art in documents</p>
+        <div class="tags"><span class="tag tag-global">全局</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">Claude Code</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">设计</span></div>
+        <div class="card-scan-bar" aria-hidden="true"></div>
+      </article>
+      <article class="skill-card" data-cat="content">
+        <h3>/chinese-doc</h3>
+        <p class="meta">中文技术文档写作规范</p>
+        <div class="tags"><span class="tag tag-project">项目级</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">Cursor</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">内容创作</span></div>
+        <div class="card-scan-bar" aria-hidden="true"></div>
+      </article>
+      <article class="skill-card" data-cat="dev">
+        <h3>/frontend-design</h3>
+        <p class="meta">Create production-grade frontend interfaces</p>
+        <div class="tags"><span class="tag tag-global">全局</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">Claude Code</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">代码开发</span></div>
+        <div class="card-scan-bar" aria-hidden="true"></div>
+      </article>
+      <article class="skill-card" data-cat="dev">
+        <h3>/git-commit</h3>
+        <p class="meta">Execute git commit with analysis</p>
+        <div class="tags"><span class="tag tag-global">全局</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">Claude Code</span><span class="tag mono" style="border:1px solid var(--card-bd);color:var(--muted)">代码开发</span></div>
+        <div class="card-scan-bar" aria-hidden="true"></div>
+      </article>
+    </div>
+  </div>
+
+  <footer>SKILL HUB V2 · CYBER‑POETIC INTERFACE</footer>
+
+  <script>
+    (function () {
+      var statEls = document.querySelectorAll(".stat-card");
+      var skillEls = document.querySelectorAll(".skill-card");
+      var observerOpts = { root: null, rootMargin: "0px", threshold: 0.15 };
+      function runCount(el, target, dur) {
+        var start = 0, t0 = null;
+        function frame(t) {
+          if (!t0) t0 = t;
+          var p = Math.min((t - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          var val = Math.round(start + (target - start) * eased);
+          el.textContent = val;
+          if (p < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+      var statsWrap = document.getElementById("stats");
+      var statObs = new IntersectionObserver(function (ents) {
+        ents.forEach(function (ent) {
+          if (!ent.isIntersecting) return;
+          statObs.unobserve(statsWrap);
+          statEls.forEach(function (card, i) {
+            setTimeout(function () {
+              card.classList.add("is-in");
+              var targ = parseInt(card.getAttribute("data-target"), 10);
+              runCount(card.querySelector(".stat-val"), targ, 1400);
+            }, i * 100);
+          });
+        });
+      }, observerOpts);
+      statObs.observe(statsWrap);
+      var idx = 0;
+      skillEls.forEach(function (card) {
+        card.style.transitionDelay = idx * 100 + "ms";
+        idx++;
+      });
+      var skillObs = new IntersectionObserver(function (ents) {
+        ents.forEach(function (ent) {
+          if (!ent.isIntersecting) return;
+          ent.target.classList.add("is-visible");
+          skillObs.unobserve(ent.target);
+        });
+      }, { root: null, rootMargin: "-40px 0px", threshold: 0.08 });
+      skillEls.forEach(function (c) { skillObs.observe(c); });
+      document.querySelectorAll(".side-nav a").forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          document.querySelectorAll(".side-nav a").forEach(function (x) { x.classList.remove("active"); });
+          a.classList.add("active");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

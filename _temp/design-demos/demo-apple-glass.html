@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skill Hub V2 · Apple Glass</title>
+  <style>
+    :root {
+      --text: #1D1D1F;
+      --muted: #86868B;
+      --accent: #007AFF;
+      --glass: rgba(255, 255, 255, 0.72);
+      --border: rgba(0, 0, 0, 0.06);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 0 1px rgba(0, 0, 0, 0.06);
+      --ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background: #F5F5F7;
+      color: var(--text);
+      min-height: 100vh;
+      opacity: 0;
+      animation: pageIn 0.5s ease forwards;
+    }
+    @keyframes pageIn { to { opacity: 1; } }
+    .bg-wrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .bg-gradient {
+      position: absolute; inset: 0;
+      background: linear-gradient(145deg, #E0E7FF 0%, #F3E8FF 45%, #FCE7F3 100%);
+      opacity: 0.4;
+    }
+    .orb { position: absolute; border-radius: 50%; filter: blur(60px); animation: drift 15s ease-in-out infinite alternate; }
+    .orb:nth-child(1) { width: 300px; height: 300px; background: #93C5FD; opacity: 0.15; top: -40px; left: -60px; }
+    .orb:nth-child(2) { width: 250px; height: 250px; background: #C084FC; opacity: 0.12; top: 38%; right: 5%; animation-delay: -5s; }
+    .orb:nth-child(3) { width: 280px; height: 280px; background: #F9A8D4; opacity: 0.10; bottom: -30px; left: 15%; animation-delay: -10s; }
+    @keyframes drift {
+      from { transform: translate(0, 0); }
+      to { transform: translate(18px, -14px); }
+    }
+    .shell { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 72px 24px 48px; }
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 52px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      backdrop-filter: blur(40px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { max-width: 1200px; margin: 0 auto; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, #007AFF, #5856D6);
+      display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px;
+      box-shadow: var(--shadow);
+    }
+    .brand span { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+    .seg {
+      position: relative; display: flex; padding: 3px;
+      background: rgba(0, 0, 0, 0.06); border-radius: 10px;
+    }
+    .seg-slider {
+      position: absolute; top: 3px; left: 3px; width: calc(25% - 1.5px);
+      height: calc(100% - 6px); border-radius: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.06);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      transition: transform 0.45s var(--ease);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .seg button {
+      position: relative; z-index: 1; flex: 1; border: none; background: transparent;
+      font: inherit; font-size: 12px; font-weight: 500; color: var(--muted);
+      padding: 6px 12px; border-radius: 7px; cursor: pointer;
+      transition: color 0.35s var(--ease);
+    }
+    .seg button.on { color: var(--text); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .search {
+      width: 180px; height: 34px; padding: 0 14px;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      font: inherit; font-size: 13px; color: var(--text);
+      outline: none; transition: box-shadow 0.3s var(--ease), border-color 0.3s;
+    }
+    .search::placeholder { color: var(--muted); }
+    .search:focus {
+      border-color: rgba(0, 122, 255, 0.45);
+      box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.22);
+    }
+    .btn-scan {
+      height: 34px; padding: 0 18px; border: none; border-radius: 20px;
+      background: var(--accent); color: #fff; font: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: transform 0.2s var(--ease), filter 0.2s;
+    }
+    .btn-scan:active { transform: scale(0.95); }
+    .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } .seg { display: none; } }
+    .stat {
+      padding: 16px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.6);
+      -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      animation: statIn 0.75s var(--ease) both;
+      animation-delay: calc(var(--i) * 60ms);
+    }
+    @keyframes statIn {
+      from { opacity: 0; transform: scale(0.9); filter: blur(8px); }
+      to { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    .stat .n { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+    .stat .l { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .pill {
+      border: none; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 12px; font-weight: 500;
+      background: rgba(0, 0, 0, 0.04); color: var(--text); cursor: pointer;
+      transition: transform 0.2s var(--ease), background 0.35s var(--ease), color 0.35s var(--ease), box-shadow 0.35s;
+    }
+    .pill:active { transform: scale(0.95); }
+    .pill.on {
+      background: linear-gradient(135deg, #007AFF, #5856D6);
+      color: #fff; box-shadow: 0 2px 12px rgba(0, 122, 255, 0.35);
+    }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .card-wrap { perspective: 800px; }
+    .card {
+      height: 100%; padding: 18px; border-radius: 16px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.7);
+      -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+      box-shadow: var(--shadow);
+      transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), background 0.45s var(--ease), border-color 0.45s var(--ease);
+      animation: cardIn 0.7s var(--ease) both;
+      animation-delay: calc(var(--j) * 80ms);
+      will-change: transform;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.92) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+    .card path { font-weight: 600; font-size: 15px; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .card p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 10px; font-weight: 500; padding: 4px 8px; border-radius: 6px;
+      background: rgba(0, 0, 0, 0.05); color: var(--muted);
+    }
+    .tag.ac { background: rgba(0, 122, 255, 0.12); color: #0066CC; }
+    .foot { text-align: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(0, 0, 0, 0.06); font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="bg-wrap" aria-hidden="true">
+    <div class="bg-gradient"></div>
+    <div class="orb"></div><div class="orb"></div><div class="orb"></div>
+  </div>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand"><div class="logo">S</div><span>Skill Hub</span></div>
+      <nav class="seg" id="seg" role="tablist" aria-label="主分类">
+        <div class="seg-slider" id="segSlider"></div>
+        <button type="button" class="on" data-i="0">Skills</button>
+        <button type="button" data-i="1">版本</button>
+        <button type="button" data-i="2">回收站</button>
+        <button type="button" data-i="3">同步</button>
+      </nav>
+      <div class="nav-right">
+        <input class="search" type="search" placeholder="搜索技能…" aria-label="搜索" />
+        <button class="btn-scan" type="button">扫描</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="stats" aria-label="统计">
+      <div class="stat" style="--i:0"><div class="n">247</div><div class="l">技能总数</div></div>
+      <div class="stat" style="--i:1"><div class="n">156</div><div class="l">全局</div></div>
+      <div class="stat" style="--i:2"><div class="n">91</div><div class="l">项目级</div></div>
+      <div class="stat" style="--i:3"><div class="n">198</div><div class="l">Claude Code</div></div>
+      <div class="stat" style="--i:4"><div class="n">49</div><div class="l">Cursor</div></div>
+      <div class="stat" style="--i:5"><div class="n">12</div><div class="l">待同步</div></div>
+    </section>
+    <div class="filters" id="filters" role="group" aria-label="筛选">
+      <button type="button" class="pill on" data-f="all">全部</button>
+      <button type="button" class="pill" data-f="全局">全局</button>
+      <button type="button" class="pill" data-f="项目级">项目级</button>
+      <button type="button" class="pill" data-f="设计">设计</button>
+      <button type="button" class="pill" data-f="代码开发">代码开发</button>
+    </div>
+    <section class="grid" id="grid" aria-label="技能列表"></section>
+    <footer class="foot">Skill Hub V2 · Apple Glass 设计演示 · 本地预览</footer>
+  </main>
+  <script>
+    const SKILLS = [
+      { path: "/brainstorming", desc: "在任何创造性工作之前必须使用此技能", scope: "全局", host: "Claude Code", cat: "设计" },
+      { path: "/autocli", desc: "Use autocli CLI to interact with social websites", scope: "全局", host: "Claude Code", cat: "social" },
+      { path: "/canvas-design", desc: "Create beautiful visual art in documents", scope: "全局", host: "Claude Code", cat: "设计" },
+      { path: "/chinese-doc", desc: "中文技术文档写作规范", scope: "项目级", host: "Cursor", cat: "内容创作" },
+      { path: "/frontend-design", desc: "Create production-grade frontend interfaces", scope: "全局", host: "Claude Code", cat: "代码开发" },
+      { path: "/git-commit", desc: "Execute git commit with analysis", scope: "全局", host: "Claude Code", cat: "代码开发" }
+    ];
+    const grid = document.getElementById("grid");
+    SKILLS.forEach((s, j) => {
+      const w = document.createElement("div");
+      w.className = "card-wrap";
+      w.innerHTML = `<article class="card" style="--j:${j}" data-scope="${s.scope}" data-cat="${s.cat}">
+        <div class="path">${s.path}</div>
+        <p>${s.desc}</p>
+        <div class="tags">
+          <span class="tag">${s.scope}</span>
+          <span class="tag">${s.host}</span>
+          <span class="tag ac">${s.cat}</span>
+        </div>
+      </article>`;
+      grid.appendChild(w);
+    });
+    const seg = document.getElementById("seg");
+    const slider = document.getElementById("segSlider");
+    function moveSeg(i) {
+      slider.style.transform = `translateX(${i * 100}%)`;
+      seg.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === i));
+    }
+    seg.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => moveSeg(+b.dataset.i));
+    });
+    document.getElementById("filters").addEventListener("click", (e) => {
+      const t = e.target.closest(".pill");
+      if (!t) return;
+      t.parentElement.querySelectorAll(".pill").forEach((p) => p.classList.remove("on"));
+      t.classList.add("on");
+      const f = t.dataset.f;
+      document.querySelectorAll(".card").forEach((c) => {
+        const show = f === "all" || c.dataset.scope === f || c.dataset.cat === f;
+        c.closest(".card-wrap").style.display = show ? "" : "none";
+      });
+    });
+    document.querySelectorAll(".card").forEach((card) => {
+      const wrap = card.closest(".card-wrap");
+      card.addEventListener("mousemove", (e) => {
+        const r = card.getBoundingClientRect();
+        const mx = (e.clientX - r.left) / r.width - 0.5;
+        const my = (e.clientY - r.top) / r.height - 0.5;
+        const rx = -my * 6;
+        const ry = mx * 6;
+        card.style.transform = `translateY(-4px) perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+  </script>
+</body>
+</html>

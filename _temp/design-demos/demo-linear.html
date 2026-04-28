@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skill Hub V2 · Linear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #fff;
+      --text: #0a0a0a;
+      --muted: #6b7280;
+      --muted2: #9ca3af;
+      --border: #e5e7eb;
+      --border-hover: #d1d5db;
+      --pill: #f3f4f6;
+      --ease: cubic-bezier(0.33, 1, 0.68, 1);
+      --grad: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      animation: pageIn 0.4s var(--ease) forwards;
+      opacity: 0;
+    }
+    @keyframes pageIn { to { opacity: 1; } }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 56px; }
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 28px; height: 28px;
+      background: var(--text);
+      border-radius: 7px;
+    }
+    .brand { font-weight: 600; font-size: 15px; color: var(--text); letter-spacing: -0.02em; }
+    .nav-center {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      max-width: 420px;
+    }
+    .tabs-wrap {
+      position: relative;
+      display: flex;
+      gap: 8px;
+    }
+    .tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: color 0.2s var(--ease);
+    }
+    .tab:hover { color: var(--text); }
+    .tab[data-active="true"] { color: var(--text); }
+    .tab-underline {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      background: var(--grad);
+      border-radius: 2px;
+      width: 0;
+      transition: transform 0.3s var(--ease), width 0.3s var(--ease);
+      pointer-events: none;
+      will-change: transform, width;
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .search {
+      display: flex;
+      align-items: center;
+      background: var(--pill);
+      border-radius: 8px;
+      padding: 0 12px;
+      height: 36px;
+      box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+      transition: background 0.2s var(--ease), box-shadow 0.35s var(--ease);
+    }
+    .search:focus-within {
+      background: #fff;
+      box-shadow: 0 0 0 1px var(--border), 0 0 0 4px rgba(37, 99, 235, 0.18);
+    }
+    .search-input {
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 13px;
+      width: 160px;
+      outline: none;
+      color: var(--text);
+    }
+    .search-input::placeholder { color: var(--muted2); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
+    }
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+      border: 1px solid var(--text);
+    }
+    .btn-primary:hover { transform: scale(1.02); box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+    .btn-primary:active { transform: scale(0.98); }
+    /* Stats */
+    .stats {
+      margin-top: 28px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0;
+      opacity: 0;
+      transform: translateY(-8px);
+      animation: statsIn 0.5s var(--ease) 0.1s forwards;
+    }
+    @keyframes statsIn { to { opacity: 1; transform: translateY(0); } }
+    .stat {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+      padding: 12px 8px;
+      position: relative;
+    }
+    .stat:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0; top: 20%; bottom: 20%;
+      width: 1px;
+      background: var(--border);
+    }
+    .stat-num {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-feature-settings: "tnum";
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    /* Filters */
+    .filters {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      border: 0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--pill);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.15s var(--ease);
+    }
+    .pill:hover { background: #e5e7eb; }
+    .pill[data-active="true"] {
+      background: var(--grad);
+      color: #fff;
+    }
+    .pill:active { transform: scale(0.96); }
+    .pill[data-active="true"]:active { transform: scale(0.96); }
+    @keyframes pillPop {
+      0% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    .pill.snap { animation: pillPop 0.2s var(--ease); }
+    /* Grid */
+    .grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .nav-center { display: none; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: border-color 0.15s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+    .card.visible { opacity: 1; transform: translateY(0); }
+    .card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transform: translateY(-2px);
+    }
+    .card-top {
+      height: 48px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+      transition: background 0.2s var(--ease);
+      position: relative;
+    }
+    .card:hover .card-top { background: #fff; }
+    .path { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
+    .card-arrow {
+      opacity: 0;
+      transform: translateX(-4px);
+      color: var(--muted);
+      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+      font-size: 14px;
+    }
+    .card:hover .card-arrow { opacity: 1; transform: translateX(0); }
+    .card-body { padding: 14px; }
+    .desc { color: var(--muted); font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .tag-blue { background: #eff6ff; color: #2563eb; }
+    .tag-green { background: #ecfdf5; color: #059669; }
+    .tag-purple { background: #f5f3ff; color: #7c3aed; }
+    .tag-amber { background: #fffbeb; color: #d97706; }
+    .tag-slate { background: #f1f5f9; color: #64748b; }
+    .footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted2);
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .card.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-left">
+      <div class="logo" aria-hidden="true"></div>
+      <span class="brand">Skill Hub</span>
+    </div>
+    <div class="nav-center">
+      <div class="tabs-wrap" id="tabsWrap">
+        <button class="tab" type="button" data-i="0" data-active="true">Skills</button>
+        <button class="tab" type="button" data-i="1">版本</button>
+        <button class="tab" type="button" data-i="2">回收站</button>
+        <button class="tab" type="button" data-i="3">同步</button>
+        <span class="tab-underline" id="tabLine" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <label class="search">
+        <input class="search-input" type="search" placeholder="搜索技能…" autocomplete="off" />
+      </label>
+      <button class="btn btn-primary" type="button">Scan</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <section class="stats" id="stats" aria-label="统计">
+      <div class="stat"><div class="stat-num" data-target="6">0</div><div class="stat-label">技能总计</div></div>
+      <div class="stat"><div class="stat-num" data-target="5">0</div><div class="stat-label">全局</div></div>
+      <div class="stat"><div class="stat-num" data-target="1">0</div><div class="stat-label">项目级</div></div>
+      <div class="stat"><div class="stat-num" data-target="2">0</div><div class="stat-label">设计</div></div>
+      <div class="stat"><div class="stat-num" data-target="2">0</div><div class="stat-label">代码开发</div></div>
+      <div class="stat"><div class="stat-num" data-target="1">0</div><div class="stat-label">内容创作</div></div>
+    </section>
+    <div class="filters" id="filters">
+      <button class="pill" type="button" data-cat="all" data-active="true">全部</button>
+      <button class="pill" type="button" data-cat="设计">设计</button>
+      <button class="pill" type="button" data-cat="代码开发">代码开发</button>
+      <button class="pill" type="button" data-cat="内容创作">内容创作</button>
+      <button class="pill" type="button" data-cat="social">social</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <footer class="footer">Skill Hub V2 · 设计演示 · Linear × Vercel 美学</footer>
+  </div>
+  <script>
+    const skills = [
+      { path: "/brainstorming", desc: "在任何创造性工作之前必须使用此技能", tags: [["全局","tag-blue"],["Claude Code","tag-green"],["设计","tag-purple"]] },
+      { path: "/autocli", desc: "Use autocli CLI to interact with social websites", tags: [["全局","tag-blue"],["Claude Code","tag-green"],["social","tag-slate"]] },
+      { path: "/canvas-design", desc: "Create beautiful visual art in documents", tags: [["全局","tag-blue"],["Claude Code","tag-green"],["设计","tag-purple"]] },
+      { path: "/chinese-doc", desc: "中文技术文档写作规范", tags: [["项目级","tag-amber"],["Cursor","tag-slate"],["内容创作","tag-green"]] },
+      { path: "/frontend-design", desc: "Create production-grade frontend interfaces", tags: [["全局","tag-blue"],["Claude Code","tag-green"],["代码开发","tag-purple"]] },
+      { path: "/git-commit", desc: "Execute git commit with analysis", tags: [["全局","tag-blue"],["Claude Code","tag-green"],["代码开发","tag-purple"]] },
+    ];
+    const catMap = { "/brainstorming": "设计", "/autocli": "social", "/canvas-design": "设计", "/chinese-doc": "内容创作", "/frontend-design": "代码开发", "/git-commit": "代码开发" };
+    const grid = document.getElementById("grid");
+    skills.forEach((s, i) => {
+      const el = document.createElement("article");
+      el.className = "card";
+      el.dataset.cat = catMap[s.path];
+      el.innerHTML = `<div class="card-top"><span class="path">${s.path}</span><span class="card-arrow">→</span></div><div class="card-body"><p class="desc">${s.desc}</p><div class="tags">${s.tags.map(([t, c]) => `<span class="tag ${c}">${t}</span>`).join("")}</div></div>`;
+      grid.appendChild(el);
+    });
+    const cards = [...grid.querySelectorAll(".card")];
+    function staggerCards() {
+      cards.forEach((c) => { c.classList.remove("visible"); });
+      requestAnimationFrame(() => {
+        cards.forEach((c, i) => {
+          const row = Math.floor(i / 3);
+          const col = i % 3;
+          const delay = row * 150 + col * 50;
+          c.style.transition = `opacity 0.45s var(--ease), transform 0.45s var(--ease)`;
+          c.style.transitionDelay = delay + "ms";
+          requestAnimationFrame(() => c.classList.add("visible"));
+        });
+      });
+    }
+    staggerCards();
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+    function countUp(el, target, delay, duration) {
+      const start = performance.now() + delay;
+      function frame(now) {
+        if (now < start) return requestAnimationFrame(frame);
+        const t = Math.min(1, (now - start) / duration);
+        el.textContent = Math.round(easeOut(t) * target);
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+    document.querySelectorAll(".stat-num").forEach((el, i) => {
+      countUp(el, +el.dataset.target, i * 80, 600);
+    });
+    const tabsWrap = document.getElementById("tabsWrap");
+    const line = document.getElementById("tabLine");
+    const tabBtns = [...tabsWrap.querySelectorAll(".tab")];
+    function moveUnderline() {
+      const active = tabBtns.find((b) => b.dataset.active === "true") || tabBtns[0];
+      const r = active.getBoundingClientRect();
+      const pr = tabsWrap.getBoundingClientRect();
+      line.style.width = r.width + "px";
+      line.style.transform = `translateX(${r.left - pr.left}px)`;
+    }
+    moveUnderline();
+    window.addEventListener("resize", moveUnderline);
+    tabBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        tabBtns.forEach((x) => (x.dataset.active = "false"));
+        b.dataset.active = "true";
+        moveUnderline();
+      });
+    });
+    const pills = [...document.querySelectorAll(".pill")];
+    function applyFilter(cat) {
+      cards.forEach((c) => {
+        const ok = cat === "all" || c.dataset.cat === cat;
+        c.classList.toggle("hidden", !ok);
+        c.classList.remove("visible");
+      });
+      requestAnimationFrame(() => {
+        const visible = cards.filter((c) => !c.classList.contains("hidden"));
+        visible.forEach((c, i) => {
+          const row = Math.floor(i / 3);
+          const col = i % 3;
+          c.style.transitionDelay = row * 150 + col * 50 + "ms";
+          c.classList.add("visible");
+        });
+      });
+    }
+    pills.forEach((p) => {
+      p.addEventListener("click", () => {
+        pills.forEach((x) => (x.dataset.active = "false"));
+        p.dataset.active = "true";
+        p.classList.remove("snap");
+        void p.offsetWidth;
+        p.classList.add("snap");
+        applyFilter(p.dataset.cat);
+      });
+    });
+  </script>
+</body>
+</html>

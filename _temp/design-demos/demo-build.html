@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skill Hub — Build Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAF9;
+      --ink: #1C1917;
+      --muted: #78716C;
+      --accent: #C2410C;
+      --card: #FFFFFF;
+      --line: #E7E5E4;
+      --r: 8px;
+      --gap: 20px;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --font-sans: "Inter", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 16px clamp(28px, 6vw, 72px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: var(--r);
+      background: var(--accent); color: #fff;
+      font-family: var(--font-serif); font-size: 20px; font-weight: 400;
+      display: grid; place-items: center;
+    }
+    h1 { font-family: var(--font-serif); font-size: 22px; font-weight: 400; letter-spacing: -0.02em; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .search {
+      width: 220px; padding: 9px 14px; border: 1px solid var(--line);
+      border-radius: var(--r); background: var(--bg); font-size: 13px; color: var(--ink);
+      outline: none; transition: border-color 0.2s;
+    }
+    .search::placeholder { color: var(--muted); }
+    .search:focus { border-color: #D6D3D1; }
+    .btn {
+      padding: 9px 18px; border-radius: var(--r); border: 1px solid var(--line);
+      background: var(--card); font-size: 13px; font-weight: 500; cursor: pointer;
+      color: var(--ink); transition: background 0.2s, border-color 0.2s;
+    }
+    .btn:hover { background: var(--bg); border-color: #D6D3D1; }
+
+    .stats {
+      padding: 40px clamp(28px, 6vw, 72px) 32px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--gap);
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--r);
+      padding: 24px;
+      box-shadow: 0 1px 2px rgba(28,25,23,0.04), 0 4px 12px rgba(28,25,23,0.06);
+    }
+    .stat-num {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    main {
+      flex: 1;
+      padding: 0 clamp(28px, 6vw, 72px) 72px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    nav.sidebar { position: sticky; top: 24px; }
+    .nav-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--muted); margin-bottom: 16px;
+    }
+    .nav-item {
+      display: block;
+      padding: 10px 0 10px 12px;
+      margin-bottom: 2px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      border-radius: var(--r);
+      border-left: 2px solid transparent;
+      transition: color 0.2s ease;
+    }
+    .nav-item:hover { color: var(--ink); }
+    .nav-item.active {
+      color: var(--ink);
+      border-left-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--gap);
+    }
+    .skill-card {
+      background: var(--card);
+      border-radius: var(--r);
+      padding: 24px;
+      box-shadow: 0 1px 2px rgba(28,25,23,0.05);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: cardIn 0.6s ease forwards;
+    }
+    .skill-card:hover {
+      box-shadow: 0 4px 16px rgba(28,25,23,0.08);
+      transform: translateY(-2px);
+    }
+    .skill-card:nth-child(1) { animation-delay: 0ms; }
+    .skill-card:nth-child(2) { animation-delay: 80ms; }
+    .skill-card:nth-child(3) { animation-delay: 160ms; }
+    .skill-card:nth-child(4) { animation-delay: 240ms; }
+    .skill-card:nth-child(5) { animation-delay: 320ms; }
+    .skill-card:nth-child(6) { animation-delay: 400ms; }
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .skill-path {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      margin-bottom: 10px;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .skill-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meta span::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    footer {
+      padding: 32px clamp(28px, 6vw, 72px);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid transparent;
+    }
+    @media (max-width: 1100px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      header { flex-wrap: wrap; }
+      .search { width: 100%; min-width: 0; flex: 1; }
+      main { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">S</div>
+      <h1>Skill Hub</h1>
+    </div>
+    <div class="header-actions">
+      <input type="search" class="search" placeholder="Search skills…" aria-label="Search" />
+      <button type="button" class="btn">New Skill</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Statistics">
+    <div class="stat-card"><div class="stat-num">248</div><div class="stat-label">Total skills</div></div>
+    <div class="stat-card"><div class="stat-num">192</div><div class="stat-label">Active</div></div>
+    <div class="stat-card"><div class="stat-num">36</div><div class="stat-label">Draft</div></div>
+    <div class="stat-card"><div class="stat-num">12</div><div class="stat-label">Scopes</div></div>
+    <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">Hosts</div></div>
+    <div class="stat-card"><div class="stat-num">99.2%</div><div class="stat-label">Sync health</div></div>
+  </section>
+
+  <main>
+    <nav class="sidebar" aria-label="Sidebar">
+      <div class="nav-label">Library</div>
+      <a class="nav-item active" href="#">All skills</a>
+      <a class="nav-item" href="#">By host</a>
+      <a class="nav-item" href="#">By scope</a>
+      <a class="nav-item" href="#">Recent</a>
+      <div class="nav-label" style="margin-top:28px;">System</div>
+      <a class="nav-item" href="#">Settings</a>
+    </nav>
+    <div class="grid">
+      <article class="skill-card"><h2 class="skill-path">/brainstorming</h2><p class="skill-desc">在任何创造性工作之前必须使用此技能</p><div class="meta"><span>全局</span><span>Claude Code</span><span>设计</span></div></article>
+      <article class="skill-card"><h2 class="skill-path">/autocli</h2><p class="skill-desc">Use autocli CLI to interact with social websites</p><div class="meta"><span>全局</span><span>Claude Code</span><span>social</span></div></article>
+      <article class="skill-card"><h2 class="skill-path">/canvas-design</h2><p class="skill-desc">Create beautiful visual art in documents</p><div class="meta"><span>全局</span><span>Claude Code</span><span>设计</span></div></article>
+      <article class="skill-card"><h2 class="skill-path">/chinese-doc</h2><p class="skill-desc">中文技术文档写作规范</p><div class="meta"><span>全局</span><span>Cursor</span><span>内容创作</span></div></article>
+      <article class="skill-card"><h2 class="skill-path">/frontend-design</h2><p class="skill-desc">Create production-grade frontend interfaces</p><div class="meta"><span>全局</span><span>Claude Code</span><span>代码开发</span></div></article>
+      <article class="skill-card"><h2 class="skill-path">/git-commit</h2><p class="skill-desc">Execute git commit with analysis</p><div class="meta"><span>全局</span><span>Claude Code</span><span>代码开发</span></div></article>
+    </div>
+  </main>
+
+  <footer>Skill Hub V2 · Build Studio demo · purely visual</footer>
+</body>
+</html>

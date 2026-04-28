@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skill Hub V2 — Takram 东方思辨 v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F0EB;
+      --ink: #2D2A26;
+      --muted: #8A8580;
+      --accent: #9B2C2C;
+      --accent-soft: rgba(155, 44, 44, 0.06);
+      --accent-mid: rgba(155, 44, 44, 0.12);
+      --indigo: #2D3748;
+      --card: #FFFDF9;
+      --line: rgba(45, 42, 38, 0.08);
+      --shadow: 0 2px 14px rgba(45, 42, 38, 0.06);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --smooth: cubic-bezier(0.2, 0, 0, 1);
+      --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { opacity: 0; animation: pageIn 0.8s var(--smooth) 0.1s forwards; }
+    @keyframes pageIn { to { opacity: 1; } }
+
+    body {
+      font-family: "Noto Sans SC", system-ui, sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        var(--paper),
+        repeating-radial-gradient(circle at 28% 42%, rgba(245, 240, 235, 0.9) 0 1px, transparent 1px 68px),
+        repeating-radial-gradient(circle at 72% 58%, rgba(237, 228, 218, 0.35) 0 2px, transparent 2px 96px);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px 48px; }
+
+    .top {
+      background: rgba(252, 249, 245, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .seal {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: radial-gradient(circle at 35% 30%, #FFFDF9 0%, #F5EDE8 100%);
+      display: grid; place-items: center;
+      font-family: "Noto Serif SC", serif;
+      font-weight: 700; font-size: 21px; color: var(--accent);
+      letter-spacing: -0.05em;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 3px rgba(155,44,44,.12);
+      transition: transform 0.5s var(--spring), box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .seal:hover {
+      transform: rotate(15deg) scale(1.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 4px 12px rgba(155,44,44,.2);
+    }
+    .brand h1 {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 600; font-size: 1.25rem;
+      letter-spacing: 0.12em;
+    }
+    .search-wrap { position: relative; }
+    .search {
+      width: min(280px, 100%); padding: 10px 14px 10px 36px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: var(--card); font-family: inherit; font-size: 13px;
+      color: var(--ink); box-shadow: var(--shadow); outline: none;
+      transition: border-color 0.3s, box-shadow 0.4s var(--smooth), width 0.4s var(--smooth);
+    }
+    .search::placeholder { color: var(--muted); }
+    .search:focus {
+      border-color: rgba(155,44,44,.35);
+      box-shadow: 0 4px 20px rgba(45,42,38,.08), 0 0 0 3px rgba(155,44,44,.08);
+      width: 320px;
+    }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px; border: 2px solid var(--muted);
+      border-radius: 50%; pointer-events: none;
+      transition: border-color 0.3s;
+    }
+    .search-icon::after {
+      content: ''; position: absolute; bottom: -5px; right: -5px;
+      width: 6px; height: 2px; background: var(--muted);
+      transform: rotate(45deg); border-radius: 1px;
+      transition: background 0.3s;
+    }
+    .search:focus ~ .search-icon { border-color: var(--accent); }
+    .search:focus ~ .search-icon::after { background: var(--accent); }
+
+    .scan-btn {
+      padding: 10px 20px; border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: transparent; color: var(--accent);
+      font-family: "Noto Serif SC", serif; font-size: 13px;
+      cursor: pointer; letter-spacing: 0.08em;
+      transition: background 0.3s, color 0.3s, transform 0.3s var(--spring), box-shadow 0.3s;
+    }
+    .scan-btn:hover {
+      background: var(--accent); color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(155,44,44,.2);
+    }
+    .scan-btn:active { transform: translateY(0) scale(0.97); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr 1.15fr 0.85fr;
+      gap: 8px 24px; padding: 36px 0 28px;
+      border-bottom: 1px solid var(--line); margin-bottom: 8px;
+    }
+    .stat {
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(45,42,38,.06);
+      opacity: 0; transform: translateY(20px);
+    }
+    .stat.in {
+      animation: statIn 1s var(--smooth) forwards;
+    }
+    @keyframes statIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stat-num {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 600; font-size: clamp(1.85rem, 4vw, 2.6rem);
+      color: var(--ink); letter-spacing: 0.02em; line-height: 1.15;
+      transition: color 0.4s;
+    }
+    .stat:hover .stat-num { color: var(--accent); }
+    .stat-label {
+      margin-top: 8px; font-size: 12px; color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .stat-bar {
+      margin-top: 10px; height: 2px; background: rgba(45,42,38,.06);
+      border-radius: 1px; overflow: hidden;
+    }
+    .stat-bar-fill {
+      height: 100%; background: var(--accent); border-radius: 1px;
+      width: 0; transition: width 1.2s var(--smooth);
+    }
+    .stat.in .stat-bar-fill { width: var(--fill); }
+
+    .main {
+      display: grid; grid-template-columns: 180px minmax(0, 1fr);
+      gap: 32px; align-items: start; padding-top: 28px;
+    }
+    .aside { position: sticky; top: 80px; }
+    .aside-title {
+      font-size: 11px; letter-spacing: 0.14em;
+      color: var(--muted); margin-bottom: 12px; font-weight: 500;
+    }
+    .aside nav a {
+      display: block; padding: 10px 12px; margin-bottom: 4px;
+      border-radius: 4px; font-size: 13px; color: var(--muted);
+      text-decoration: none; position: relative;
+      transition: background 0.3s, color 0.3s, padding-left 0.3s var(--spring);
+    }
+    .aside nav a::before {
+      content: ''; position: absolute; left: 0; top: 50%;
+      width: 0; height: 16px; transform: translateY(-50%);
+      background: var(--accent); border-radius: 0 2px 2px 0;
+      transition: width 0.3s var(--spring);
+    }
+    .aside nav a:hover { color: var(--ink); background: rgba(45,42,38,.04); }
+    .aside nav a.active {
+      background: var(--accent-soft); color: var(--accent);
+      font-weight: 500; padding-left: 18px;
+    }
+    .aside nav a.active::before { width: 3px; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px;
+    }
+    .card {
+      background-color: var(--card);
+      background-image: var(--paper),
+        repeating-linear-gradient(125deg, transparent, transparent 2px, rgba(237, 228, 218, 0.15) 2px, rgba(237, 228, 218, 0.15) 3px);
+      border-radius: 6px; padding: 20px 20px 18px;
+      border: 1px solid rgba(45,42,38,.05);
+      box-shadow: 0 1px 3px rgba(45,42,38,.04), 0 8px 28px rgba(45,42,38,.04);
+      opacity: 0; transform: scale(.96) translateY(12px);
+      transition: transform 0.5s var(--spring), box-shadow 0.4s, border-color 0.3s;
+      cursor: pointer; position: relative; overflow: hidden;
+    }
+    .card::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 0; background: linear-gradient(to top, rgba(155,44,44,0.04), transparent);
+      transition: height 0.5s var(--smooth);
+    }
+    .card:hover::after { height: 60%; }
+    .card.in { animation: cardIn 0.8s var(--spring) forwards; }
+    @keyframes cardIn {
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 8px 24px rgba(45,42,38,.08), 0 20px 48px rgba(45,42,38,.06);
+      border-color: rgba(155,44,44,.12);
+    }
+    .card:active { transform: translateY(-2px) scale(0.99); }
+
+    .card:nth-child(1) { grid-column: span 8; }
+    .card:nth-child(2) { grid-column: span 4; }
+    .card:nth-child(3) { grid-column: span 5; }
+    .card:nth-child(4) { grid-column: span 7; }
+    .card:nth-child(5) { grid-column: span 6; }
+    .card:nth-child(6) { grid-column: span 6; }
+
+    .path {
+      font-family: "Noto Serif SC", serif; font-weight: 600;
+      font-size: 16px; color: var(--indigo); margin-bottom: 8px;
+      letter-spacing: .02em;
+      transition: color 0.3s;
+    }
+    .card:hover .path { color: var(--accent); }
+    .desc {
+      font-size: 13px; color: var(--muted);
+      margin-bottom: 14px; line-height: 1.7;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(237, 228, 218, 0.55); color: #6B6560;
+      border: 1px solid rgba(45,42,38,.06);
+      transition: transform 0.3s var(--spring), background 0.3s;
+    }
+    .tag:hover { transform: scale(1.06); background: rgba(237, 228, 218, 0.8); }
+    .tag.scope { background: rgba(155, 44, 44, 0.09); color: #7A2B2B; }
+    .tag.scope:hover { background: rgba(155, 44, 44, 0.16); }
+
+    .quote {
+      text-align: center; margin-top: 56px; padding-top: 32px;
+      opacity: 0; transform: translateY(10px);
+    }
+    .quote.in { animation: fadeUp 1.2s var(--smooth) forwards; }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    .quote-line {
+      width: 120px; height: 1px; margin: 0 auto 16px;
+      background: linear-gradient(to right, transparent, var(--muted), transparent);
+      opacity: 0.3;
+    }
+    .quote-text {
+      font-family: "Noto Serif SC", serif; font-size: 14px;
+      color: var(--muted); letter-spacing: 0.2em; font-style: italic;
+    }
+
+    footer {
+      margin-top: 16px; text-align: center;
+      font-size: 11px; color: var(--muted); letter-spacing: .08em;
+    }
+
+    .ripple {
+      position: absolute; border-radius: 50%;
+      background: rgba(155, 44, 44, 0.08);
+      transform: scale(0); animation: rippleOut 0.6s var(--smooth) forwards;
+      pointer-events: none;
+    }
+    @keyframes rippleOut { to { transform: scale(4); opacity: 0; } }
+
+    @media (max-width: 780px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .main { grid-template-columns: 1fr; }
+      .card, .card:nth-child(n) { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="seal" aria-hidden="true" id="sealBtn">技</div>
+      <h1>技能管理</h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="search-wrap">
+        <input class="search" type="search" placeholder="搜索技能路径、标签…" id="searchInput" />
+        <div class="search-icon"></div>
+      </div>
+      <button class="scan-btn" id="scanBtn">扫描</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="stats" id="statsSection">
+      <div class="stat" style="--delay:0s">
+        <div class="stat-num" data-target="128">0</div>
+        <div class="stat-label">已注册技能</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="--fill:85%"></div></div>
+      </div>
+      <div class="stat" style="--delay:0.12s">
+        <div class="stat-num" data-target="24">0</div>
+        <div class="stat-label">本周更新</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="--fill:32%"></div></div>
+      </div>
+      <div class="stat" style="--delay:0.24s">
+        <div class="stat-num" data-target="6">0</div>
+        <div class="stat-label">工作区可见</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="--fill:100%"></div></div>
+      </div>
+      <div class="stat" style="--delay:0.36s">
+        <div class="stat-num" data-target="3">0</div>
+        <div class="stat-label">环境配置</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="--fill:50%"></div></div>
+      </div>
+    </section>
+
+    <div class="main">
+      <aside class="aside">
+        <div class="aside-title">分类</div>
+        <nav id="asideNav">
+          <a class="active" href="#" data-cat="all">全部技能</a>
+          <a href="#" data-cat="设计">设计</a>
+          <a href="#" data-cat="代码开发">代码开发</a>
+          <a href="#" data-cat="内容创作">内容创作</a>
+          <a href="#" data-cat="social">社交与工具</a>
+        </nav>
+      </aside>
+
+      <div class="grid" id="cardGrid"></div>
+    </div>
+
+    <div class="quote" id="quote">
+      <div class="quote-line"></div>
+      <div class="quote-text">「技可进乎道，艺可通乎神」</div>
+    </div>
+    <footer>Skill Hub V2 · Takram 东方思辨 · 交互原型</footer>
+  </div>
+
+  <script>
+    const SKILLS = [
+      { path: '/brainstorming', desc: '在任何创造性工作之前必须使用此技能——探索意图与结构，再落笔成物。', scope: '全局', agent: 'Claude Code', cat: '设计' },
+      { path: '/autocli', desc: 'Use autocli CLI to interact with social websites — 以命令行与各大站点对话，复用已登录会话。', scope: '全局', agent: 'Claude Code', cat: 'social' },
+      { path: '/canvas-design', desc: 'Create beautiful visual art in documents — 在文档中呈现高完成度的视觉艺术。', scope: '全局', agent: 'Claude Code', cat: '设计' },
+      { path: '/chinese-doc', desc: '中文技术文档写作规范——排版、术语、结构一步到位。', scope: '项目级', agent: 'Cursor', cat: '内容创作' },
+      { path: '/frontend-design', desc: 'Create production-grade frontend interfaces — 生产级界面，层次与动效兼具。', scope: '全局', agent: 'Claude Code', cat: '代码开发' },
+      { path: '/git-commit', desc: 'Execute git commit with analysis — 从变更到规范提交，一键理清。', scope: '全局', agent: 'Claude Code', cat: '代码开发' },
+    ];
+
+    const grid = document.getElementById('cardGrid');
+    let activeCat = 'all';
+
+    function renderCards(filter) {
+      grid.innerHTML = '';
+      const items = filter === 'all' ? SKILLS : SKILLS.filter(s => s.cat === filter);
+      items.forEach((s, i) => {
+        const el = document.createElement('article');
+        el.className = 'card';
+        el.style.animationDelay = (0.08 + i * 0.1) + 's';
+        el.innerHTML = `
+          <div class="path">${s.path}</div>
+          <p class="desc">${s.desc}</p>
+          <div class="tags">
+            <span class="tag scope">${s.scope}</span>
+            <span class="tag">${s.agent}</span>
+            <span class="tag">${s.cat}</span>
+          </div>`;
+        el.addEventListener('click', function(e) {
+          const r = document.createElement('span');
+          r.className = 'ripple';
+          const rect = el.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          r.style.width = r.style.height = size + 'px';
+          r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          el.appendChild(r);
+          r.addEventListener('animationend', () => r.remove());
+        });
+        grid.appendChild(el);
+      });
+      requestAnimationFrame(() => {
+        grid.querySelectorAll('.card').forEach(c => c.classList.add('in'));
+      });
+    }
+    renderCards('all');
+
+    document.getElementById('asideNav').addEventListener('click', function(e) {
+      const a = e.target.closest('a');
+      if (!a) return;
+      e.preventDefault();
+      document.querySelectorAll('#asideNav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+      activeCat = a.dataset.cat;
+      renderCards(activeCat);
+    });
+
+    function animateCount(el, target, duration) {
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(eased * target);
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    const statsObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const stats = entry.target.querySelectorAll('.stat');
+        stats.forEach((s, i) => {
+          setTimeout(() => {
+            s.classList.add('in');
+            const num = s.querySelector('.stat-num');
+            animateCount(num, parseInt(num.dataset.target), 1200);
+          }, i * 150);
+        });
+        statsObs.unobserve(entry.target);
+      });
+    }, { threshold: 0.3 });
+    statsObs.observe(document.getElementById('statsSection'));
+
+    const quoteObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          quoteObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    quoteObs.observe(document.getElementById('quote'));
+
+    document.getElementById('sealBtn').addEventListener('click', function() {
+      this.style.animation = 'none';
+      void this.offsetHeight;
+      this.style.animation = '';
+      renderCards(activeCat);
+    });
+
+    document.getElementById('scanBtn').addEventListener('click', function() {
+      this.textContent = '扫描中…';
+      this.style.pointerEvents = 'none';
+      setTimeout(() => {
+        this.textContent = '扫描';
+        this.style.pointerEvents = '';
+        renderCards(activeCat);
+      }, 1200);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', function() {
+      const q = this.value.toLowerCase();
+      if (!q) { renderCards(activeCat); return; }
+      grid.innerHTML = '';
+      const items = (activeCat === 'all' ? SKILLS : SKILLS.filter(s => s.cat === activeCat))
+        .filter(s => s.path.includes(q) || s.desc.toLowerCase().includes(q) || s.cat.includes(q));
+      items.forEach((s, i) => {
+        const el = document.createElement('article');
+        el.className = 'card in';
+        el.style.animationDelay = (i * 0.08) + 's';
+        el.innerHTML = `
+          <div class="path">${s.path}</div>
+          <p class="desc">${s.desc}</p>
+          <div class="tags">
+            <span class="tag scope">${s.scope}</span>
+            <span class="tag">${s.agent}</span>
+            <span class="tag">${s.cat}</span>
+          </div>`;
+        grid.appendChild(el);
+      });
+    });
+  </script>
+</body>
+</html>
