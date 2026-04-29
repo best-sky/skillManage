@@ -78,11 +78,10 @@ const viewOptions = computed(() => [
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   padding: 12px 28px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -141,6 +140,7 @@ const viewOptions = computed(() => [
 .header-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 12px;
 }
 

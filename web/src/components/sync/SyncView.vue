@@ -25,6 +25,7 @@
             <a-input-password
               v-model:value="config.token"
               placeholder="ghp_..."
+              @focus="onTokenFocus"
             />
           </a-form-item>
           <a-form-item :wrapper-col="{ offset: 6 }">
@@ -324,6 +325,7 @@ const downloadFilters: { value: DownloadFilter; label: string }[] = [
 ]
 
 const config = ref({ repoUrl: '', token: '' })
+const tokenMasked = ref(false)
 const validating = ref(false)
 const savingConfig = ref(false)
 const validateResult = ref<any>(null)
@@ -399,19 +401,41 @@ const loadConfig = async () => {
     const res = await fetch('/api/sync/config')
     const data = await res.json()
     if (data.repoUrl) config.value.repoUrl = data.repoUrl
+    if (data.hasToken && !config.value.token) {
+      config.value.token = '••••••••'
+      tokenMasked.value = true
+    }
   } catch {}
+}
+
+const onTokenFocus = () => {
+  if (tokenMasked.value) {
+    config.value.token = ''
+    tokenMasked.value = false
+  }
 }
 
 const validateConfig = async () => {
   validating.value = true
   validateResult.value = null
   try {
-    const res = await fetch('/api/sync/validate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(config.value),
-    })
-    validateResult.value = await res.json()
+    let data: any
+    if (tokenMasked.value) {
+      const res = await fetch('/api/sync/revalidate', { method: 'POST' })
+      data = await res.json()
+      if (data.ok && data.config) {
+        data.fullName = `${data.config.owner}/${data.config.name}`
+        data.defaultBranch = data.config.defaultBranch
+      }
+    } else {
+      const res = await fetch('/api/sync/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config.value),
+      })
+      data = await res.json()
+    }
+    validateResult.value = data
   } catch {
     validateResult.value = { ok: false, error: '网络错误' }
   } finally {
@@ -422,14 +446,18 @@ const validateConfig = async () => {
 const saveConfig = async () => {
   savingConfig.value = true
   try {
+    const payload: Record<string, string> = { repoUrl: config.value.repoUrl }
+    if (!tokenMasked.value) payload.token = config.value.token
     const res = await fetch('/api/sync/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(config.value),
+      body: JSON.stringify(payload),
     })
     const data = await res.json()
     if (data.ok) {
       message.success('配置已保存')
+      tokenMasked.value = true
+      config.value.token = '••••••••'
     } else {
       message.error(data.error || '保存失败')
     }
