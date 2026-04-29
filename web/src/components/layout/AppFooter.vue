@@ -4,7 +4,7 @@
       <div class="quote-line"></div>
       <div class="quote-text">「技可进乎道，艺可通乎神」</div>
     </div>
-    <div class="footer-text">Skill Hub V2 · 东方思辨</div>
+    <div class="footer-text">SkillManage · 东方思辨</div>
   </footer>
 </template>
 

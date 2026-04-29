@@ -1,10 +1,10 @@
 {
-  "name": "skill-hub-v2",
+  "name": "skillManage",
   "version": "0.1.0",
-  "description": "Claude Skill 可视化管理系统 V2 — Vue 3 + Ant Design Vue",
+  "description": "Claude Skill 可视化管理系统 — Vue 3 + Ant Design Vue",
   "type": "module",
   "bin": {
-    "skill-hub-v2": "bin/cli.js"
+    "skillManage": "bin/cli.js"
   },
   "files": [
     "bin",

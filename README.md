@@ -1,6 +1,6 @@
-# Skill Hub V2
+# SkillManage
 
-> 本地 Claude Skill 可视化管理系统 — 扫描、浏览、编辑、版本管理、同步，一站式搞定。
+> 本地 Skill 可视化管理系统 — 扫描、浏览、编辑、版本管理、同步，一站式搞定。
 
 技可进乎道，艺可通乎神。
 
@@ -35,7 +35,7 @@
 | 实时通信 | WebSocket（`@fastify/websocket`） |
 | 文件监听 | chokidar（防抖 500ms + 缓存失效 + WS 广播） |
 | Markdown 解析 | gray-matter（YAML frontmatter 解析） |
-| CLI 入口 | `bin/cli.js`，npm 全局安装后 `skill-hub-v2` 启动 |
+| CLI 入口 | `bin/cli.js`，npm 全局安装后 `skillManage` 启动 |
 | Node 版本 | ≥ 20（ESM 模式） |
 
 ---
@@ -50,7 +50,7 @@
 ### 安装依赖
 
 ```bash
-cd skill-hub-v2
+cd skillManage
 npm install
 ```
 
@@ -85,7 +85,7 @@ npm start
 
 ```bash
 npm install -g .
-skill-hub-v2
+skillManage
 ```
 
 启动后自动打开浏览器，访问 `http://localhost:3456`。
@@ -95,7 +95,7 @@ skill-hub-v2
 ## 项目结构
 
 ```
-skill-hub-v2/
+skillManage/
 ├── bin/
 │   ├── cli.js              # CLI 入口，npm 全局命令
 │   └── prepare.js          # 首次运行准备脚本
@@ -168,8 +168,8 @@ skill-hub-v2/
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
 | `PORT` | `3456` | 服务端口，占用时自动尝试 +1 到 +4 |
-| `SKILL_HUB_NO_OPEN` | — | 设为 `1` 不自动打开浏览器 |
-| `SKILL_HUB_EXTRA_PATHS` | — | 额外扫描路径，多个路径用 `:` 分隔 |
+| `SKILL_MANAGE_NO_OPEN` | — | 设为 `1` 不自动打开浏览器 |
+| `SKILL_MANAGE_EXTRA_PATHS` | — | 额外扫描路径，多个路径用 `:` 分隔 |
 
 ---
 
@@ -210,7 +210,7 @@ skill-hub-v2/
 
 ### 自定义路径
 
-- UI 配置的自定义路径（存储在 `~/.skill-hub-v2/local-scan.json`）
-- 环境变量 `SKILL_HUB_EXTRA_PATHS` 指定的额外路径（多个用 `:` 或 `,` 分隔）
+- UI 配置的自定义路径（存储在 `~/.skillManage/local-scan.json`）
+- 环境变量 `SKILL_MANAGE_EXTRA_PATHS` 指定的额外路径（多个用 `:` 或 `,` 分隔）
 
 

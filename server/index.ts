@@ -170,9 +170,8 @@ try {
   console.log(`🔍 Debug:    \x1b[36m${url}/api/debug\x1b[0m`)
   console.log(scanSummary)
   console.log(`👀 File watcher active`)
-  console.log(`\x1b[90m💡 下次启动直接敲: \x1b[0m\x1b[36mskill-hub\x1b[0m\x1b[90m  (或访问 ${url})\x1b[0m\n`)
 
-  if (staticRoot && process.env.SKILL_HUB_NO_OPEN !== '1') {
+  if (staticRoot && process.env.SKILL_MANAGE_NO_OPEN !== '1') {
     const { exec } = await import('child_process')
     const cmd = process.platform === 'darwin' ? 'open'
               : process.platform === 'win32' ? 'start'

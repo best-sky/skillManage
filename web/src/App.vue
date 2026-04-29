@@ -185,10 +185,10 @@
       />
 
       <!-- 关于弹窗 -->
-      <a-modal v-model:open="aboutOpen" title="关于 Skill Hub V2" :footer="null" :width="400">
+      <a-modal v-model:open="aboutOpen" title="关于 SkillManage" :footer="null" :width="400">
         <div class="about-content">
           <div class="about-logo">技</div>
-          <h3>Skill Hub V2</h3>
+          <h3>SkillManage</h3>
           <p>技可进乎道，艺可通乎神</p>
           <p>Claude Skill 可视化管理系统</p>
           <a-divider />

@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const root = path.resolve(__dirname, '..')
 
-if (process.env.SKILL_HUB_SKIP_BUILD === '1') {
+if (process.env.SKILL_MANAGE_SKIP_BUILD === '1') {
   process.exit(0)
 }
 

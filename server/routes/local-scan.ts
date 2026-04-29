@@ -7,7 +7,7 @@ import { fullScan } from '../scanner/discovery.js'
 import { getCachedResult, invalidateCache } from './skills.js'
 
 const homedir = os.homedir()
-const CONFIG_DIR = path.join(homedir, '.skill-hub-v2')
+const CONFIG_DIR = path.join(homedir, '.skillManage')
 const CONFIG_FILE = path.join(CONFIG_DIR, 'local-scan.json')
 
 export interface LocalScanConfig {

@@ -111,7 +111,7 @@ export async function skillRoutes(app: FastifyInstance) {
       cwd: process.cwd(),
       homedir: os.homedir(),
       env: {
-        SKILL_HUB_EXTRA_PATHS: process.env.SKILL_HUB_EXTRA_PATHS || null,
+        SKILL_MANAGE_EXTRA_PATHS: process.env.SKILL_MANAGE_EXTRA_PATHS || null,
         PORT: process.env.PORT || null,
       },
       scan: {

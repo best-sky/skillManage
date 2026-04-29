@@ -360,7 +360,7 @@ function detectConflicts(skills: Skill[]): ConflictGroup[] {
 }
 
 async function loadCustomPaths(): Promise<string[]> {
-  const configFile = path.join(homedir, '.skill-hub-v2', 'local-scan.json')
+  const configFile = path.join(homedir, '.skillManage', 'local-scan.json')
   try {
     const raw = await fs.readFile(configFile, 'utf-8')
     const config = JSON.parse(raw)
@@ -371,7 +371,7 @@ async function loadCustomPaths(): Promise<string[]> {
 }
 
 function parseExtraPaths(): string[] {
-  const raw = process.env.SKILL_HUB_EXTRA_PATHS
+  const raw = process.env.SKILL_MANAGE_EXTRA_PATHS
   if (!raw) return []
   return raw
     .split(/[:,]/)
@@ -469,7 +469,7 @@ export async function fullScan(): Promise<ScanResult> {
     allSkills.push(...skills)
   }
 
-  // 5. Extra paths from SKILL_HUB_EXTRA_PATHS
+  // 5. Extra paths from SKILL_MANAGE_EXTRA_PATHS
   for (const extra of parseExtraPaths()) {
     const folderName = path.basename(extra)
     const customAgent = `custom:${folderName}` as AgentId
