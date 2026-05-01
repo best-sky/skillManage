@@ -1,0 +1,60 @@
+appId: com.skillmanage.app
+productName: SkillManage
+copyright: Copyright © 2026
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - node_modules/**/*
+  - package.json
+  - "!node_modules/.cache"
+  - "!node_modules/*/{test,tests,__tests__,spec}/**"
+  - "!node_modules/*/docs/**"
+  - "!**/*.map"
+  - "!**/*.ts"
+  - "!**/*.tsx"
+  - "!web/**"
+  - "!server/**"
+  - "!electron/**"
+
+extraMetadata:
+  main: dist/electron/main.js
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: SkillManage
+  installerLanguages:
+    - 2052
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  icon: build/icon.png
+  category: public.app-category.developer-tools
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+  icon: build/icon.png
+  category: Development
+
+asar: true
+
+asarUnpack:
+  - "dist/server/**"
+  - "node_modules/chokidar/**"
+  - "node_modules/fsevents/**"

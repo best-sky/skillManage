@@ -3,9 +3,9 @@ import path from 'path';
 import os from 'os';
 import { allAgentGlobalAbsPaths } from '../scanner/agents.js';
 import { fullScan } from '../scanner/discovery.js';
-import { getCachedResult } from './skills.js';
+import { getCachedResult, invalidateCache } from './skills.js';
 const homedir = os.homedir();
-const CONFIG_DIR = path.join(homedir, '.skill-hub-v2');
+const CONFIG_DIR = path.join(homedir, '.skillManage');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'local-scan.json');
 function getDefaultConfig() {
     return {
@@ -225,6 +225,7 @@ export async function localScanRoutes(app) {
         }
         config.customPaths.push(newPath);
         await saveConfig(config);
+        invalidateCache();
         return { ok: true, config };
     });
     app.post('/api/local-scan/remove-path', async (req) => {
@@ -232,6 +233,7 @@ export async function localScanRoutes(app) {
         const target = req.body.path;
         config.customPaths = config.customPaths.filter((p) => p !== target);
         await saveConfig(config);
+        invalidateCache();
         return { ok: true, config };
     });
 }

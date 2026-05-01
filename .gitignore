@@ -22,6 +22,12 @@ sbti-output/
 skills/social-sbti/data/*
 !skills/social-sbti/data/huangshu_scores.json
 
+# Electron
+dist/
+release/
+build/*.png
+build/*.ico
+
 # Secrets
 .env
 *.token

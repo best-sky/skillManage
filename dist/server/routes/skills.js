@@ -48,9 +48,15 @@ export async function skillRoutes(app) {
         }
         return skill;
     });
-    // Get the agent registry (id/name/icon) — used by the frontend filter UI
+    // Get the agent registry (id/name/icon/paths) — used by the frontend filter & move UI
     app.get('/api/agents', async () => {
-        return AGENTS.map((a) => ({ id: a.id, name: a.name, icon: a.icon }));
+        return AGENTS.map((a) => ({
+            id: a.id,
+            name: a.name,
+            icon: a.icon,
+            globalPaths: a.globalPaths,
+            projectPaths: a.projectPaths,
+        }));
     });
     // Get discovered projects
     app.get('/api/projects', async () => {
@@ -85,7 +91,7 @@ export async function skillRoutes(app) {
             cwd: process.cwd(),
             homedir: os.homedir(),
             env: {
-                SKILL_HUB_EXTRA_PATHS: process.env.SKILL_HUB_EXTRA_PATHS || null,
+                SKILL_MANAGE_EXTRA_PATHS: process.env.SKILL_MANAGE_EXTRA_PATHS || null,
                 PORT: process.env.PORT || null,
             },
             scan: {

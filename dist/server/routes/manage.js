@@ -4,8 +4,28 @@ import os from 'os';
 import { invalidateCache } from './skills.js';
 import { createSnapshot } from '../versioning/store.js';
 import { moveToTrash } from '../trash/store.js';
+import { AGENTS } from '../scanner/agents.js';
 const homedir = os.homedir();
 const settingsPath = path.join(homedir, '.claude', 'settings.json');
+function resolveAgentSkillsDir(agentId, scope, projectPath) {
+    const agent = AGENTS.find((a) => a.id === agentId);
+    if (!agent)
+        return null;
+    if (scope === 'global') {
+        const rel = agent.globalPaths[0];
+        if (!rel)
+            return null;
+        return path.join(homedir, rel);
+    }
+    else {
+        if (!projectPath)
+            return null;
+        const rel = agent.projectPaths[0];
+        if (!rel)
+            return null;
+        return path.join(projectPath, rel);
+    }
+}
 async function readSettings() {
     try {
         const raw = await fs.readFile(settingsPath, 'utf-8');
@@ -69,17 +89,12 @@ export async function manageRoutes(app) {
     });
     // Copy skill to another location
     app.post('/api/skills/copy', async (req) => {
-        const { sourcePath, targetScope, projectPath, skillName } = req.body;
-        let targetDir;
-        if (targetScope === 'global') {
-            targetDir = path.join(homedir, '.claude', 'skills', skillName);
+        const { sourcePath, targetScope, agent, projectPath, skillName } = req.body;
+        const baseDir = resolveAgentSkillsDir(agent, targetScope, projectPath);
+        if (!baseDir) {
+            return { ok: false, error: `Agent "${agent}" 不支持 ${targetScope === 'global' ? '全局' : '项目级'} skill 目录` };
         }
-        else if (projectPath) {
-            targetDir = path.join(projectPath, '.claude', 'skills', skillName);
-        }
-        else {
-            return { ok: false, error: 'Project path required for project scope' };
-        }
+        const targetDir = path.join(baseDir, skillName);
         // Resolve source if symlink
         let realSource;
         try {
@@ -103,17 +118,12 @@ export async function manageRoutes(app) {
     });
     // Move skill (copy + delete source)
     app.post('/api/skills/move', async (req) => {
-        const { sourcePath, targetScope, projectPath, skillName } = req.body;
-        let targetDir;
-        if (targetScope === 'global') {
-            targetDir = path.join(homedir, '.claude', 'skills', skillName);
+        const { sourcePath, targetScope, agent, projectPath, skillName } = req.body;
+        const baseDir = resolveAgentSkillsDir(agent, targetScope, projectPath);
+        if (!baseDir) {
+            return { ok: false, error: `Agent "${agent}" 不支持 ${targetScope === 'global' ? '全局' : '项目级'} skill 目录` };
         }
-        else if (projectPath) {
-            targetDir = path.join(projectPath, '.claude', 'skills', skillName);
-        }
-        else {
-            return { ok: false, error: 'Project path required for project scope' };
-        }
+        const targetDir = path.join(baseDir, skillName);
         let realSource;
         try {
             realSource = await fs.realpath(sourcePath);

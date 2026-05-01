@@ -90,6 +90,34 @@ skillManage
 
 启动后自动打开浏览器，访问 `http://localhost:3456`。
 
+### 桌面应用（Electron）
+
+全量构建（前端 + 后端 + Electron）：
+
+```bash
+npm run build:all
+```
+
+开发调试 Electron：
+
+```bash
+npm run dev:electron
+```
+
+打包安装程序：
+
+```bash
+# 当前平台
+npm run dist
+
+# 指定平台
+npm run dist:win      # Windows (.exe)
+npm run dist:mac      # macOS (.dmg)
+npm run dist:linux    # Linux (.AppImage)
+```
+
+打包产物输出到 `release/` 目录，双击即用，无需安装 Node.js。
+
 ---
 
 ## 项目结构
@@ -99,6 +127,11 @@ skillManage/
 ├── bin/
 │   ├── cli.js              # CLI 入口，npm 全局命令
 │   └── prepare.js          # 首次运行准备脚本
+├── electron/
+│   ├── main.ts             # Electron 主进程入口
+│   └── preload.ts          # 预加载脚本（contextBridge）
+├── build/
+│   └── icon.svg            # 应用图标
 ├── server/
 │   ├── index.ts            # Fastify 服务入口，WS、静态文件、端口重试
 │   ├── types.ts            # 服务端类型定义
@@ -158,6 +191,8 @@ skillManage/
 ├── package.json
 ├── tsconfig.json                # 前端 TS 配置
 ├── tsconfig.server.json         # 后端 TS 配置
+├── tsconfig.electron.json       # Electron TS 配置
+├── electron-builder.yml         # Electron 打包配置
 └── vite.config.ts               # Vite 配置（代理 / 别名 / 构建）
 ```
 

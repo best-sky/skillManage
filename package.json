@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Claude Skill 可视化管理系统 — Vue 3 + Ant Design Vue",
   "type": "module",
+  "main": "dist/electron/main.js",
   "bin": {
     "skillManage": "bin/cli.js"
   },
@@ -13,14 +14,25 @@
     "web",
     "tsconfig.json",
     "tsconfig.server.json",
+    "tsconfig.electron.json",
     "vite.config.ts"
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:web\"",
     "dev:server": "tsx watch server/index.ts",
     "dev:web": "vite",
+    "dev:electron": "npm run build:server && npm run build:electron && electron .",
     "build": "vite build && tsc -p tsconfig.server.json --noCheck",
-    "start": "node dist/server/index.js"
+    "build:server": "tsc -p tsconfig.server.json --noCheck",
+    "build:electron": "tsc -p tsconfig.electron.json --noCheck",
+    "build:all": "vite build && npm run build:server && npm run build:electron",
+    "start": "node dist/server/index.js",
+    "start:electron": "electron .",
+    "pack": "npm run build:all && electron-builder --dir",
+    "dist": "npm run build:all && electron-builder",
+    "dist:win": "npm run build:all && electron-builder --win",
+    "dist:mac": "npm run build:all && electron-builder --mac",
+    "dist:linux": "npm run build:all && electron-builder --linux"
   },
   "dependencies": {
     "fastify": "^5.3.3",
@@ -40,7 +52,9 @@
     "vue": "^3.5.13",
     "vue-tsc": "^2.2.0",
     "ant-design-vue": "^4.2.6",
-    "@types/node": "^22.15.3"
+    "@types/node": "^22.15.3",
+    "electron": "^35.0.1",
+    "electron-builder": "^26.0.12"
   },
   "engines": {
     "node": ">=20"

@@ -8,7 +8,7 @@ import { AGENTS, allAgentGlobalAbsPaths, allAgentProjectRelPaths, isValidAgentId
 import { classifyAll } from './taxonomy.js';
 const homedir = os.homedir();
 function makeId(p) {
-    return crypto.createHash('md5').update(p).digest('hex').slice(0, 12);
+    return crypto.createHash('sha256').update(p).digest('hex').slice(0, 12);
 }
 /**
  * YAML frontmatter can legitimately parse `name` / `description` / `model`
@@ -88,8 +88,9 @@ async function scanSkillDir(skillDir, scope, agent, projectName, projectPath, di
             skillMdExists = true;
         }
         catch { }
+        let files = [];
         if (!skillMdExists) {
-            const files = await listSkillFiles(realPath);
+            files = await listSkillFiles(realPath);
             if (files.length === 0)
                 continue;
         }
@@ -103,9 +104,13 @@ async function scanSkillDir(skillDir, scope, agent, projectName, projectPath, di
                 content = parsed.content;
                 rawContent = parsed.rawContent;
             }
-            catch { }
+            catch {
+                // Ignore parse errors; skill will be listed with empty metadata
+            }
         }
-        const files = await listSkillFiles(realPath);
+        if (files.length === 0) {
+            files = await listSkillFiles(realPath);
+        }
         const source = symlinkInfo.isSymlink
             ? identifySource(realPath, homedir)
             : 'local';
@@ -336,7 +341,7 @@ function detectConflicts(skills) {
     return conflicts;
 }
 async function loadCustomPaths() {
-    const configFile = path.join(homedir, '.skill-hub-v2', 'local-scan.json');
+    const configFile = path.join(homedir, '.skillManage', 'local-scan.json');
     try {
         const raw = await fs.readFile(configFile, 'utf-8');
         const config = JSON.parse(raw);
@@ -347,7 +352,7 @@ async function loadCustomPaths() {
     }
 }
 function parseExtraPaths() {
-    const raw = process.env.SKILL_HUB_EXTRA_PATHS;
+    const raw = process.env.SKILL_MANAGE_EXTRA_PATHS;
     if (!raw)
         return [];
     return raw
@@ -416,11 +421,20 @@ export async function fullScan() {
     const customPaths = await loadCustomPaths();
     for (const customPath of customPaths) {
         const folderName = path.basename(customPath);
-        allSkills.push(...(await scanAndReport(`自定义:${folderName}`, customPath, 'project', 'unknown')));
+        const customAgent = `custom:${folderName}`;
+        const skills = await scanAndReport(`本地:${folderName}`, customPath, 'project', 'unknown');
+        for (const s of skills)
+            s.agent = customAgent;
+        allSkills.push(...skills);
     }
-    // 5. Extra paths from SKILL_HUB_EXTRA_PATHS — agent unknown
+    // 5. Extra paths from SKILL_MANAGE_EXTRA_PATHS
     for (const extra of parseExtraPaths()) {
-        allSkills.push(...(await scanAndReport(`extra:${path.basename(extra)}`, extra, 'project', 'unknown')));
+        const folderName = path.basename(extra);
+        const customAgent = `custom:${folderName}`;
+        const skills = await scanAndReport(`extra:${folderName}`, extra, 'project', 'unknown');
+        for (const s of skills)
+            s.agent = customAgent;
+        allSkills.push(...skills);
     }
     // Deduplicate by realPath (symlinks can point to the same skill from multiple roots)
     const seen = new Set();

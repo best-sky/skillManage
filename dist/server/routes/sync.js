@@ -40,9 +40,14 @@ export async function syncRoutes(app) {
     });
     // Save config (validates first — bad credentials never get written)
     app.post('/api/sync/config', async (req, reply) => {
-        const { repoUrl, token } = req.body || {};
-        if (!repoUrl || !token) {
-            return reply.status(400).send({ ok: false, error: '仓库地址和 Token 都是必填项' });
+        const { repoUrl, token: rawToken } = req.body || {};
+        if (!repoUrl) {
+            return reply.status(400).send({ ok: false, error: '仓库地址是必填项' });
+        }
+        const existing = await readConfig();
+        const token = rawToken || existing?.token;
+        if (!token) {
+            return reply.status(400).send({ ok: false, error: 'Access Token 是必填项' });
         }
         const parsed = parseRepoUrl(repoUrl);
         if (!parsed) {
